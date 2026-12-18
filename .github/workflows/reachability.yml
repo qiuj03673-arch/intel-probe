@@ -1,0 +1,28 @@
+name: eBay reachability test
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 1 * * *"   # 每天 UTC 01:17 = 北京时间 09:17，避开整点高峰
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install deps
+        run: pip install requests
+
+      - name: Run reachability probes
+        run: python test_ebay_reachability.py | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Save raw results
+        uses: actions/upload-artifact@v4
+        with:
+          name: probe-results
+          path: results.json

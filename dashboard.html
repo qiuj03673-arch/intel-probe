@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>市场情报看板</title>
+<style>
+:root{
+  --bg:#f6f7f9;--card:#ffffff;--text:#1f2329;--sub:#6b7280;--border:#e5e7eb;
+  --accent:#2563eb;--accent-bg:#eff6ff;
+  --ok:#16a34a;--ok-bg:#f0fdf4;--warn:#d97706;--warn-bg:#fffbeb;
+  --danger:#dc2626;--danger-bg:#fef2f2;--chip:#f1f3f5;
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#111418;--card:#1c2127;--text:#e6e9ed;--sub:#9aa3ad;--border:#2d343c;
+    --accent:#60a5fa;--accent-bg:#17253d;--ok:#4ade80;--ok-bg:#0f2a18;
+    --warn:#fbbf24;--warn-bg:#2d2310;--danger:#f87171;--danger-bg:#2d1414;--chip:#252b33;}
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;padding-bottom:64px}
+header{padding:18px 16px 8px;max-width:760px;margin:0 auto}
+h1{font-size:18px;font-weight:600}
+.meta-line{font-size:12px;color:var(--sub);margin-top:4px}
+nav{display:flex;gap:6px;max-width:760px;margin:12px auto 0;padding:0 12px;position:sticky;top:0;
+  background:var(--bg);z-index:10;overflow-x:auto}
+nav button{flex:1;white-space:nowrap;padding:8px 10px;border:1px solid var(--border);border-radius:10px;
+  background:var(--card);color:var(--sub);font-size:13px;cursor:pointer}
+nav button.active{background:var(--accent-bg);color:var(--accent);border-color:var(--accent);font-weight:600}
+main{max-width:760px;margin:14px auto 0;padding:0 16px}
+section{display:none}
+section.active{display:block}
+.stats{display:flex;gap:8px;margin-bottom:12px}
+.stat{flex:1;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:18px;font-weight:600}
+.stat span{font-size:11px;color:var(--sub)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h3{font-size:14px;font-weight:600;line-height:1.45;margin-bottom:6px}
+.sub{font-size:12px;color:var(--sub)}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0}
+.row .k{color:var(--sub)}
+.badge{display:inline-block;font-size:11px;padding:1px 8px;border-radius:8px;margin-right:6px;vertical-align:1px}
+.b-core{background:var(--danger-bg);color:var(--danger)}
+.b-ref{background:var(--chip);color:var(--sub)}
+.b-u{background:var(--warn-bg);color:var(--warn)}
+.b-active{background:var(--ok-bg);color:var(--ok)}
+.b-done{background:var(--ok-bg);color:var(--ok)}
+.b-pending{background:var(--warn-bg);color:var(--warn)}
+.b-src{background:var(--accent-bg);color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{background:var(--chip);color:var(--text);font-size:12px;padding:2px 10px;border-radius:8px}
+.price{font-weight:600}
+.link{font-size:12px;color:var(--accent);text-decoration:none;word-break:break-all}
+.empty{background:var(--card);border:1px dashed var(--border);border-radius:12px;padding:24px;text-align:center;color:var(--sub);font-size:13px}
+.note{background:var(--accent-bg);border-radius:12px;padding:12px 14px;font-size:12px;color:var(--text);margin-bottom:12px}
+.note b{color:var(--accent)}
+ul.limits{padding-left:18px;font-size:12px;color:var(--sub)}
+ul.limits li{margin-bottom:6px}
+.fail{border-left:3px solid var(--danger);padding-left:10px;margin-bottom:10px;font-size:12px;color:var(--sub)}
+footer{max-width:760px;margin:18px auto;padding:0 16px;font-size:11px;color:var(--sub)}
+</style>
+</head>
+<body>
+<header>
+  <h1>市场情报看板</h1>
+  <div class="meta-line" id="meta-line"></div>
+</header>
+<nav id="tabs">
+  <button data-t="products" class="active">产品清单</button>
+  <button data-t="competitors">竞品监控</button>
+  <button data-t="tasks">任务队列</button>
+  <button data-t="changes">变化记录</button>
+  <button data-t="about">数据说明</button>
+</nav>
+<main>
+  <section id="sec-products" class="active"></section>
+  <section id="sec-competitors"></section>
+  <section id="sec-tasks"></section>
+  <section id="sec-changes"></section>
+  <section id="sec-about"></section>
+</main>
+<footer id="footer"></footer>
+<script>
+const DATA = {"products": {"products": [{"product_id": "PID-1-2OZ-WEIGHT-E2E", "model": "1/2oz Adhesive Stick-On Wheel Weight", "category": "Automotive > Wheels > Wheel Weights", "platform": "eBay", "item_id": "297947134649", "url": "https://www.ebay.com/itm/297947134649", "spec_chips": ["1/2 oz", "锌 (竞品口径)", "粘贴式", "stick-on"], "monitoring": true, "core_competitors": 2, "reference_competitors": 5, "note": "品牌/MPN/GTN 未取得（搜索快照未提供），已登记数据缺口；待浏览器通道或人工补采"}], "data_boundary": "仅公开字段上云/上看板：标题、链接、SKU、挂牌价、竞品公开数据。成本、供应商、利润率留本机，不入看板。"}, "competitors": {"snapshot_basis": "2026-12-19 E2E 实测采集（搜索快照 + 浏览器首屏），非实时", "market_summary": {"core_count": 2, "reference_count": 5, "unit_price_range_usd": [0.0697, 0.0875], "unit_price_basis": "单片价格（不同盒装已按片归一）"}, "competitors": [{"item_id": "283076331011", "title": "2 BOX 360 pcs 1/2oz 0.50oz ZINC Coated Adhesive Stick on balance Wheel Weights", "tier": "core", "brand": "C-HORSE", "price_usd": 31.5, "shipping_usd": 25.31, "unit_price_usd": 0.0875, "pcs": 360, "sold": 94, "sold_basis": "累计已售（平台展示口径 CR_C，非周期销量）", "active": true, "match_level": "U（无法确认同款：品牌型号均不等，仅参数≥4项一致）", "source": "search_snapshot + 浏览器首屏截图", "confidence": "C", "url": "https://www.ebay.com/itm/283076331011", "note": "ACTIVE OFFER、19 watchers、10% 优惠码（浏览器截图核实）"}, {"item_id": "273377069856", "title": "9 BOX 1620 pcs 1/2oz ZINC Coated Adhesive Stick on balance Wheel Weights", "tier": "core", "brand": "C-HORSE", "price_usd": 112.99, "shipping_usd": 23.44, "unit_price_usd": 0.0697, "pcs": 1620, "sold": 68, "sold_basis": "累计已售（平台展示口径 CR_C，非周期销量）", "active": true, "match_level": "U（无法确认同款：品牌型号均不等，仅参数≥4项一致）", "source": "search_snapshot", "confidence": "C", "url": "https://www.ebay.com/itm/273377069856", "note": "MPN W050SB-ZINC-9BOX；接受退货"}, {"item_id": "254052001468", "title": "6 Box 1728 Pcs Wheel Weights 1/2 OZ in Grey Stick-on Adhesive Tape", "tier": "reference", "brand": "BWN", "price_usd": 139.86, "shipping_usd": 25.86, "unit_price_usd": 0.0809, "pcs": 1728, "sold": 14, "sold_basis": "累计已售（平台展示口径 CR_C）", "active": true, "match_level": "U（无法确认）", "source": "search_snapshot", "confidence": "C", "url": "https://www.ebay.com/itm/254052001468", "note": "销量 14 < 51 门槛，不进核心竞品"}, {"item_id": "383633407823", "title": "6 Boxes 1/2 oz Grey & Black Balance Wheel Weights Stick-on Adhesive Tapes", "tier": "reference", "brand": "CTM", "price_usd": null, "shipping_usd": null, "unit_price_usd": null, "pcs": null, "sold": null, "sold_basis": "卖家累计销量≠本商品销量", "active": true, "match_level": "U（无法确认）", "source": "search_snapshot", "confidence": "C", "url": "https://www.ebay.com/itm/383633407823", "note": "价格未取得；材料 Iron 镀锌"}, {"item_id": "404446252409", "title": "1 Box 1/2 oz Grey Wheel Weights Stick-on Adhesive Tape Total 288 Pcs Lead-Free", "tier": "reference", "brand": "Lava Autoparts", "price_usd": null, "shipping_usd": null, "unit_price_usd": null, "pcs": 288, "sold": null, "sold_basis": "未取得", "active": true, "match_level": "U（无法确认）", "source": "search_snapshot", "confidence": "C", "url": "https://www.ebay.com/itm/404446252409", "note": "MPN 1/2ozWWG；销量价格未取得"}, {"item_id": "314930843402", "title": "1 BOX 1/2 OZ BLACK COATED WHEEL WEIGHTS STICK-ON ADHESIVE TAPE LEAD-FREE 180 PCS", "tier": "reference", "brand": "UNKNOWN", "price_usd": null, "shipping_usd": null, "unit_price_usd": null, "pcs": 180, "sold": null, "sold_basis": "未取得", "active": true, "match_level": "U（无法确认）", "source": "search_snapshot", "confidence": "C", "url": "https://www.ebay.com/itm/314930843402", "note": "180 片装"}, {"item_id": "133182328022", "title": "[6-BOX] 1/2oz Black Wheel Weight Stick-On 1728pcs Adhesive Tape Tire Balancer", "tier": "reference", "brand": "Arrow Industry", "price_usd": null, "shipping_usd": null, "unit_price_usd": null, "pcs": 1728, "sold": null, "sold_basis": "未取得", "active": true, "match_level": "U（无法确认）", "source": "search_snapshot", "confidence": "C", "url": "https://www.ebay.com/itm/133182328022", "note": "页面最近更新 2026-01-09"}], "failure_log": [{"event": "FAILURE", "channel": "browser_cua", "target": "ebay 283076331011", "error": "403 Forbidden（滚动加载后触发）", "action": "首屏截图已核实；后续字段降级至搜索快照；未绕过访问控制", "ts": "2026-12-19T00:16:52+08:00"}]}, "tasks": {"tasks": [{"task_id": "E2E-001", "type": "full_research", "product": "1/2oz Adhesive Stick-On Wheel Weight", "status": "completed", "submitted_at": "2026-12-18T23:50:00+08:00", "completed_at": "2026-12-19T00:16:52+08:00", "result": "2 条核心竞品 + 5 条参考竞品落库；竞品分层与单价区间已写入看板", "runner": "本机 WorkBuddy 引擎（手动批处理）", "report": "REPORTS/product_research/e2e_report_model.json"}], "workflow_note": "手机端提交的任务写入队列；任何电脑开机时说一句「跑队列」即执行。不需要 24 小时开机。", "next_task_id": 2}, "changes": {"changes": [], "note": "首次快照基准已建立（2026-12-19）。后续每次监控运行与基准比对，检测到价格/标题/在售/下架实际变化才写入此处，并附变化前后数据与证据链接。"}, "meta": {"generated_at": "2026-12-19T00:40:00+08:00", "data_basis": "全部数据来自 2026-12-19 端到端实测采集，已在系统数据库落库可追溯；无任何 AI 补全的真实业务数据", "limitations": ["销量为平台累计显示口径（CR_C），非近 30/90 天真实周期销量（U 级）", "评论正文未取得，买家痛点分析为 U 级", "我方 SKU/售价/成本/店铺状态/销量基线未提供（U 级），故无定量盈利结论", "eBay 脚本直连 403：监控走搜索快照备源，时效为天级而非小时级"], "architecture": {"hosting": "GitHub Pages（免费静态托管）", "data_update": "本机引擎跑完调研/监控后更新 data/*.json 并重新构建；或 GitHub Actions 备源监控直接产出 diff", "push_channel": "Server酱免费版（5条/天）或企业微信自建应用（免费无限制）", "deep_research": "拉取式：任务入队，电脑开机时补跑，无需 24 小时在线"}}};
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const usd = (v) => v==null ? "未取得" : "$" + v.toFixed(v<1?4:2);
+const tierBadge = (t) => t==="core" ? '<span class="badge b-core">核心</span>' : '<span class="badge b-ref">参考</span>';
+const matchBadge = (m) => '<span class="badge b-u">' + esc(m) + '</span>';
+
+/* 产品清单 */
+$("sec-products").innerHTML = DATA.products.products.map(p => `
+<div class="card">
+  <h3>${esc(p.model)}</h3>
+  <div class="sub">${esc(p.category)} · ${esc(p.platform)} · Item ${esc(p.item_id)}</div>
+  <div class="chips">${p.spec_chips.map(c=>`<span class="chip">${esc(c)}</span>`).join("")}</div>
+  <div class="row"><span class="k">监控状态</span><span><span class="badge b-active">监控中</span></span></div>
+  <div class="row"><span class="k">核心 / 参考竞品</span><span>${p.core_competitors} / ${p.reference_competitors}</span></div>
+  <div class="row"><span class="k">参考链接</span><span><a class="link" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.url)}</a></span></div>
+  <div class="row"><span class="k">备注</span><span class="sub" style="text-align:right;max-width:60%">${esc(p.note)}</span></div>
+</div>`).join("") + `<div class="note"><b>数据边界</b>：${esc(DATA.products.data_boundary)}</div>`;
+
+/* 竞品监控 */
+const m = DATA.competitors.market_summary;
+const range = m.unit_price_range_usd;
+$("sec-competitors").innerHTML = `
+<div class="stats">
+  <div class="stat"><b>${m.core_count}</b><span>核心竞品(≥51件)</span></div>
+  <div class="stat"><b>${m.reference_count}</b><span>参考竞品</span></div>
+  <div class="stat"><b>$${range[0].toFixed(4)}<br>~$${range[1].toFixed(4)}</b><span>单片价区间</span></div>
+</div>
+<div class="note"><b>快照口径</b>：${esc(DATA.competitors.snapshot_basis)}。销量均为平台累计显示，非周期销量。</div>
+` + DATA.competitors.competitors.map(c => `
+<div class="card">
+  <h3>${tierBadge(c.tier)}${esc(c.title)}</h3>
+  <div class="sub">${esc(c.brand)} · Item ${esc(c.item_id)}</div>
+  <div class="row"><span class="k">售价 / 运费</span><span class="price">${usd(c.price_usd)}${c.shipping_usd!=null?" + $"+c.shipping_usd.toFixed(2)+" 邮":""}</span></div>
+  <div class="row"><span class="k">单片价（${c.pcs?esc(c.pcs)+" 片/件":"数量未取得"}）</span><span class="price">${usd(c.unit_price_usd)}</span></div>
+  <div class="row"><span class="k">销量</span><span>${c.sold==null?"未取得":c.sold+" 件"} <span class="sub">（${esc(c.sold_basis)}）</span></span></div>
+  <div class="row"><span class="k">在售状态</span><span>${c.active?'<span class="badge b-active">Active</span>':'<span class="badge b-u">未验证</span>'}</span></div>
+  <div class="row"><span class="k">同款匹配</span><span>${matchBadge(c.match_level)}</span></div>
+  <div class="row"><span class="k">来源 / 可信度</span><span><span class="badge b-src">${esc(c.source)}</span> ${esc(c.confidence)} 级</span></div>
+  <div class="row"><span class="k">备注</span><span class="sub" style="text-align:right;max-width:60%">${esc(c.note)}</span></div>
+  <a class="link" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.url)}</a>
+</div>`).join("");
+
+/* 任务队列 */
+$("sec-tasks").innerHTML = `<div class="note"><b>执行方式</b>：${esc(DATA.tasks.workflow_note)}</div>` +
+  DATA.tasks.tasks.map(t => `
+<div class="card">
+  <h3>${esc(t.task_id)} · ${esc(t.product)}</h3>
+  <div class="row"><span class="k">类型</span><span>${t.type==="full_research"?"完整调研":esc(t.type)}</span></div>
+  <div class="row"><span class="k">状态</span><span class="badge b-done">已完成</span></div>
+  <div class="row"><span class="k">完成时间</span><span>${esc(t.completed_at)}</span></div>
+  <div class="row"><span class="k">执行器</span><span class="sub">${esc(t.runner)}</span></div>
+  <div class="row"><span class="k">结果</span><span class="sub" style="text-align:right;max-width:60%">${esc(t.result)}</span></div>
+</div>`).join("") + `<div class="empty">队列中无待执行任务。在手机上记录新任务后，开机时说「跑队列」即执行。</div>`;
+
+/* 变化记录 */
+$("sec-changes").innerHTML = DATA.changes.changes.length === 0
+  ? `<div class="empty">暂无变化。首次快照基准已建立：后续监控仅在实际检测到价格/标题/在售/下架变化时记录，并附前后数据与证据。</div>`
+  : DATA.changes.changes.map(c => `<div class="card"><h3>${esc(c.item_id)}</h3><div class="sub">${esc(c.desc)}</div></div>`).join("");
+
+/* 数据说明 */
+$("sec-about").innerHTML = `
+<div class="note"><b>数据基础</b>：${esc(DATA.meta.data_basis)}</div>
+<h3 style="font-size:14px;margin-bottom:8px;font-weight:600">已知限制（如实标注）</h3>
+<ul class="limits">${DATA.meta.limitations.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>
+<h3 style="font-size:14px;margin:14px 0 8px;font-weight:600">零成本架构</h3>
+<ul class="limits">
+  <li>托管：${esc(DATA.meta.architecture.hosting)}</li>
+  <li>数据更新：${esc(DATA.meta.architecture.data_update)}</li>
+  <li>推送通道：${esc(DATA.meta.architecture.push_channel)}</li>
+  <li>深度调研：${esc(DATA.meta.architecture.deep_research)}</li>
+</ul>
+<h3 style="font-size:14px;margin:14px 0 8px;font-weight:600">采集失败记录（不隐瞒）</h3>
+${DATA.competitors.failure_log.map(f=>`<div class="fail"><b style="color:var(--danger)">${esc(f.error)}</b><br>通道：${esc(f.channel)} · 目标：${esc(f.target)}<br>处置：${esc(f.action)}<br>${esc(f.ts)}</div>`).join("")}
+`;
+
+$("meta-line").textContent = "数据截至 " + DATA.meta.generated_at.slice(0,16).replace("T"," ") + " · 免费架构 · 仅公开字段";
+$("footer").textContent = "跨境电商市场情报系统 · H5 看板 v1.0 · 数据可追溯至本地数据库原始记录";
+
+/* Tab 切换 */
+document.querySelectorAll("#tabs button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#tabs button").forEach(b=>b.classList.remove("active"));
+    document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
+    btn.classList.add("active");
+    $("sec-" + btn.dataset.t).classList.add("active");
+  });
+});
+</script>
+</body>
+</html>
