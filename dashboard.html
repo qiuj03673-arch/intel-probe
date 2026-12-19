@@ -117,6 +117,7 @@ $("sec-products").innerHTML = DATA.products.products.map(p => `
   if (!D) { $("sec-catalog").innerHTML = '<div class="empty">在售目录数据未加载</div>'; return; }
   let curCat = "全部";
   let curSort = "revenue";
+  let curQuery = "";
 
   const SORTS = {
     revenue:   {label:"月销售额", fn:(a,b)=>(b.monthly_revenue||0)-(a.monthly_revenue||0)},
@@ -128,27 +129,11 @@ $("sec-products").innerHTML = DATA.products.products.map(p => `
     bsr:       {label:"BSR 排名(最优在前)", fn:(a,b)=>(a.bsr==null?Infinity:a.bsr)-(b.bsr==null?Infinity:b.bsr)}
   };
 
-  function renderCatalog(){
-    const list = (curCat === "全部" ? D.products : D.products.filter(p=>p.category===curCat)).slice().sort(SORTS[curSort].fn);
-    const S = D.stats;
-    const catChips = ['<span class="pchip'+(curCat==="全部"?" active":"")+'" data-c="全部">全部 ('+D.products.length+')</span>']
-      .concat(D.categories.map(c => '<span class="pchip'+(curCat===c?" active":"")+'" data-c="'+esc(c)+'">'+esc(c)+' ('+D.category_counts[c]+')</span>')).join("");
-    const sortOpts = Object.keys(SORTS).map(k => '<option value="'+k+'"'+(k===curSort?" selected":"")+'>'+SORTS[k].label+'</option>').join("");
-
-    const stats = `
-<div class="stats">
-  <div class="stat"><b>${S.sku_count}</b><span>在售 SKU</span></div>
-  <div class="stat"><b>${S.fba_units_total.toLocaleString()}</b><span>FBA 可售库存</span></div>
-  <div class="stat"><b>${S.monthly_sales_total.toLocaleString()}</b><span>近30天销量(估)</span></div>
-  <div class="stat"><b>$${S.monthly_revenue_total.toLocaleString()}</b><span>近30天销售额(估)</span></div>
-</div>
-<div class="note"><b>BSR 排名</b>：${esc(D.bsr_note)}</div>`;
-
-    const cards = list.map(p => {
-      const noApi = p.api_status !== "success";
-      const apiNote = noApi ? '<div class="row"><span class="k">卖家精灵</span><span><span class="badge b-u">未收录(新品)</span></span></div>' : "";
-      const np = p.api_status==="success" && p.price_usd==null ? '<div class="row"><span class="k">价格</span><span><span class="badge b-u">新品暂无价格快照</span></span></div>' : "";
-      return `
+  function cardHtml(p){
+    const noApi = p.api_status !== "success";
+    const apiNote = noApi ? '<div class="row"><span class="k">卖家精灵</span><span><span class="badge b-u">未收录(新品)</span></span></div>' : "";
+    const np = p.api_status==="success" && p.price_usd==null ? '<div class="row"><span class="k">价格</span><span><span class="badge b-u">新品暂无价格快照</span></span></div>' : "";
+    return `
 <div class="card">
   <h3><span class="badge b-plat">Amazon</span><span class="badge b-src">${esc(p.sku)}</span>${esc(p.title)}</h3>
   <div class="sub">${esc(p.category)}${p.brand?" · "+esc(p.brand):""} · ASIN ${esc(p.asin)}</div>
@@ -161,22 +146,58 @@ $("sec-products").innerHTML = DATA.products.products.map(p => `
   <div class="row"><span class="k">FBA 可售库存</span><span class="price">${p.fba_units==null?"未取得":p.fba_units.toLocaleString()+" 件"}</span></div>
   ${apiNote}
   <a class="link" href="${esc(p.url)}" target="_blank" rel="noopener">amazon.com/dp/${esc(p.asin)}</a>
-</div>`; }).join("");
+</div>`;
+  }
+
+  function filteredList(){
+    const q = curQuery.trim().toLowerCase();
+    return D.products.filter(p => {
+      if (curCat !== "全部" && p.category !== curCat) return false;
+      if (q && !(p.sku.toLowerCase().includes(q) || p.asin.toLowerCase().includes(q) || p.title.toLowerCase().includes(q))) return false;
+      return true;
+    }).sort(SORTS[curSort].fn);
+  }
+
+  function renderCards(){
+    const list = filteredList();
+    const q = curQuery.trim();
+    const cnt = q ? list.length + " / " + D.products.length : String(list.length);
+    $("cat-cards").innerHTML = (list.length === 0
+      ? '<div class="empty">没有匹配「'+esc(q)+'」的产品。SKU / ASIN / 标题关键词都可以搜，清空输入恢复全量。</div>'
+      : '<div class="row" style="margin-bottom:8px"><span class="k">当前显示</span><span><b>'+cnt+'</b> 个产品</span></div>' + list.map(cardHtml).join(""));
+  }
+
+  function renderShell(){
+    const S = D.stats;
+    const catChips = ['<span class="pchip'+(curCat==="全部"?" active":"")+'" data-c="全部">全部 ('+D.products.length+')</span>']
+      .concat(D.categories.map(c => '<span class="pchip'+(curCat===c?" active":"")+'" data-c="'+esc(c)+'">'+esc(c)+' ('+D.category_counts[c]+')</span>')).join("");
+    const sortOpts = Object.keys(SORTS).map(k => '<option value="'+k+'"'+(k===curSort?" selected":"")+'>'+SORTS[k].label+'</option>').join("");
 
     $("sec-catalog").innerHTML = `
 <div class="note"><b>口径</b>：${esc(D.snapshot_basis)}</div>
-${stats}
+<div class="stats">
+  <div class="stat"><b>${S.sku_count}</b><span>在售 SKU</span></div>
+  <div class="stat"><b>${S.fba_units_total.toLocaleString()}</b><span>FBA 可售库存</span></div>
+  <div class="stat"><b>${S.monthly_sales_total.toLocaleString()}</b><span>近30天销量(估)</span></div>
+  <div class="stat"><b>$${S.monthly_revenue_total.toLocaleString()}</b><span>近30天销售额(估)</span></div>
+</div>
+<div class="note"><b>BSR 排名</b>：${esc(D.bsr_note)}</div>
+<input id="cat-search" type="search" placeholder="搜索 SKU / ASIN / 标题关键词…" autocomplete="off"
+  style="width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);font-size:14px;margin-bottom:10px">
 <div class="pchips" id="cat-chips">${catChips}</div>
 <div class="row" style="margin-bottom:10px"><span class="k">排序</span><select id="cat-sort" style="background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:4px 8px">${sortOpts}</select></div>
-${cards}
+<div id="cat-cards"></div>
 <div class="note"><b>数据边界</b>：${esc(D.data_boundary)}</div>`;
 
     document.querySelectorAll("#cat-chips .pchip").forEach(ch => {
-      ch.addEventListener("click", () => { curCat = ch.dataset.c; renderCatalog(); });
+      ch.addEventListener("click", () => { curCat = ch.dataset.c; renderShell(); });
     });
-    $("cat-sort").addEventListener("change", (e) => { curSort = e.target.value; renderCatalog(); });
+    $("cat-sort").addEventListener("change", (e) => { curSort = e.target.value; renderCards(); });
+    $("cat-search").addEventListener("input", (e) => { curQuery = e.target.value; renderCards(); });
+    $("cat-search").value = curQuery;
+    renderCards();
   }
-  renderCatalog();
+  renderShell();
 })();
 
 /* 竞品监控：按平台筛选 */
@@ -316,7 +337,7 @@ ${DATA.competitors.failure_log.map(f=>`<div class="fail"><b style="color:var(--d
 `;
 
 $("meta-line").textContent = "数据截至 " + DATA.meta.generated_at.slice(0,16).replace("T"," ") + " · 免费架构 · 仅公开字段";
-$("footer").textContent = "跨境电商市场情报系统 · H5 看板 v1.8 · 数据可追溯至本地数据库原始记录";
+$("footer").textContent = "跨境电商市场情报系统 · H5 看板 v1.9 · 数据可追溯至本地数据库原始记录";
 
 /* Tab 切换 */
 document.querySelectorAll("#tabs button").forEach(btn => {
