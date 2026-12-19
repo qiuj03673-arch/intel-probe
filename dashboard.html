@@ -46,10 +46,14 @@ section.active{display:block}
 .b-u{background:var(--warn-bg);color:var(--warn)}
 .b-active{background:var(--ok-bg);color:var(--ok)}
 .b-done{background:var(--ok-bg);color:var(--ok)}
-.b-pending{background:var(--warn-bg);color:var(--warn)}
-.b-src{background:var(--accent-bg);color:var(--accent)}
+.b-plat{background:var(--accent-bg);color:var(--accent)}
+.b-src{background:var(--chip);color:var(--sub)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .chip{background:var(--chip);color:var(--text);font-size:12px;padding:2px 10px;border-radius:8px}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.pchip{background:var(--chip);color:var(--text);font-size:12px;padding:5px 13px;border-radius:16px;
+  border:1px solid var(--border);cursor:pointer;user-select:none}
+.pchip.active{background:var(--accent-bg);color:var(--accent);border-color:var(--accent);font-weight:600}
 .price{font-weight:600}
 .link{font-size:12px;color:var(--accent);text-decoration:none;word-break:break-all}
 .empty{background:var(--card);border:1px dashed var(--border);border-radius:12px;padding:24px;text-align:center;color:var(--sub);font-size:13px}
@@ -82,19 +86,20 @@ footer{max-width:760px;margin:18px auto;padding:0 16px;font-size:11px;color:var(
 </main>
 <footer id="footer"></footer>
 <script>
-const DATA = {"products": {"products": [{"product_id": "PID-1-2OZ-WEIGHT-E2E", "model": "1/2oz Adhesive Stick-On Wheel Weight", "category": "Automotive > Wheels > Wheel Weights", "platform": "eBay", "item_id": "297947134649", "url": "https://www.ebay.com/itm/297947134649", "spec_chips": ["1/2 oz", "锌 (竞品口径)", "粘贴式", "stick-on"], "monitoring": true, "core_competitors": 2, "reference_competitors": 5, "note": "品牌/MPN/GTN 未取得（搜索快照未提供），已登记数据缺口；待浏览器通道或人工补采"}], "data_boundary": "仅公开字段上云/上看板：标题、链接、SKU、挂牌价、竞品公开数据。成本、供应商、利润率留本机，不入看板。"}, "competitors": {"snapshot_basis": "2026-12-19 E2E 实测采集（搜索快照 + 浏览器首屏），非实时", "market_summary": {"core_count": 2, "reference_count": 5, "unit_price_range_usd": [0.0697, 0.0875], "unit_price_basis": "单片价格（不同盒装已按片归一）"}, "competitors": [{"item_id": "283076331011", "title": "2 BOX 360 pcs 1/2oz 0.50oz ZINC Coated Adhesive Stick on balance Wheel Weights", "tier": "core", "brand": "C-HORSE", "price_usd": 31.5, "shipping_usd": 25.31, "unit_price_usd": 0.0875, "pcs": 360, "sold": 94, "sold_basis": "累计已售（平台展示口径 CR_C，非周期销量）", "active": true, "match_level": "U（无法确认同款：品牌型号均不等，仅参数≥4项一致）", "source": "search_snapshot + 浏览器首屏截图", "confidence": "C", "url": "https://www.ebay.com/itm/283076331011", "note": "ACTIVE OFFER、19 watchers、10% 优惠码（浏览器截图核实）"}, {"item_id": "273377069856", "title": "9 BOX 1620 pcs 1/2oz ZINC Coated Adhesive Stick on balance Wheel Weights", "tier": "core", "brand": "C-HORSE", "price_usd": 112.99, "shipping_usd": 23.44, "unit_price_usd": 0.0697, "pcs": 1620, "sold": 68, "sold_basis": "累计已售（平台展示口径 CR_C，非周期销量）", "active": true, "match_level": "U（无法确认同款：品牌型号均不等，仅参数≥4项一致）", "source": "search_snapshot", "confidence": "C", "url": "https://www.ebay.com/itm/273377069856", "note": "MPN W050SB-ZINC-9BOX；接受退货"}, {"item_id": "254052001468", "title": "6 Box 1728 Pcs Wheel Weights 1/2 OZ in Grey Stick-on Adhesive Tape", "tier": "reference", "brand": "BWN", "price_usd": 139.86, "shipping_usd": 25.86, "unit_price_usd": 0.0809, "pcs": 1728, "sold": 14, "sold_basis": "累计已售（平台展示口径 CR_C）", "active": true, "match_level": "U（无法确认）", "source": "search_snapshot", "confidence": "C", "url": "https://www.ebay.com/itm/254052001468", "note": "销量 14 < 51 门槛，不进核心竞品"}, {"item_id": "383633407823", "title": "6 Boxes 1/2 oz Grey & Black Balance Wheel Weights Stick-on Adhesive Tapes", "tier": "reference", "brand": "CTM", "price_usd": null, "shipping_usd": null, "unit_price_usd": null, "pcs": null, "sold": null, "sold_basis": "卖家累计销量≠本商品销量", "active": true, "match_level": "U（无法确认）", "source": "search_snapshot", "confidence": "C", "url": "https://www.ebay.com/itm/383633407823", "note": "价格未取得；材料 Iron 镀锌"}, {"item_id": "404446252409", "title": "1 Box 1/2 oz Grey Wheel Weights Stick-on Adhesive Tape Total 288 Pcs Lead-Free", "tier": "reference", "brand": "Lava Autoparts", "price_usd": null, "shipping_usd": null, "unit_price_usd": null, "pcs": 288, "sold": null, "sold_basis": "未取得", "active": true, "match_level": "U（无法确认）", "source": "search_snapshot", "confidence": "C", "url": "https://www.ebay.com/itm/404446252409", "note": "MPN 1/2ozWWG；销量价格未取得"}, {"item_id": "314930843402", "title": "1 BOX 1/2 OZ BLACK COATED WHEEL WEIGHTS STICK-ON ADHESIVE TAPE LEAD-FREE 180 PCS", "tier": "reference", "brand": "UNKNOWN", "price_usd": null, "shipping_usd": null, "unit_price_usd": null, "pcs": 180, "sold": null, "sold_basis": "未取得", "active": true, "match_level": "U（无法确认）", "source": "search_snapshot", "confidence": "C", "url": "https://www.ebay.com/itm/314930843402", "note": "180 片装"}, {"item_id": "133182328022", "title": "[6-BOX] 1/2oz Black Wheel Weight Stick-On 1728pcs Adhesive Tape Tire Balancer", "tier": "reference", "brand": "Arrow Industry", "price_usd": null, "shipping_usd": null, "unit_price_usd": null, "pcs": 1728, "sold": null, "sold_basis": "未取得", "active": true, "match_level": "U（无法确认）", "source": "search_snapshot", "confidence": "C", "url": "https://www.ebay.com/itm/133182328022", "note": "页面最近更新 2026-01-09"}], "failure_log": [{"event": "FAILURE", "channel": "browser_cua", "target": "ebay 283076331011", "error": "403 Forbidden（滚动加载后触发）", "action": "首屏截图已核实；后续字段降级至搜索快照；未绕过访问控制", "ts": "2026-12-19T00:16:52+08:00"}]}, "tasks": {"tasks": [{"task_id": "E2E-001", "type": "full_research", "product": "1/2oz Adhesive Stick-On Wheel Weight", "status": "completed", "submitted_at": "2026-12-18T23:50:00+08:00", "completed_at": "2026-12-19T00:16:52+08:00", "result": "2 条核心竞品 + 5 条参考竞品落库；竞品分层与单价区间已写入看板", "runner": "本机 WorkBuddy 引擎（手动批处理）", "report": "REPORTS/product_research/e2e_report_model.json"}], "workflow_note": "手机端提交的任务写入队列；任何电脑开机时说一句「跑队列」即执行。不需要 24 小时开机。", "next_task_id": 2}, "changes": {"changes": [], "note": "首次快照基准已建立（2026-12-19）。后续每次监控运行与基准比对，检测到价格/标题/在售/下架实际变化才写入此处，并附变化前后数据与证据链接。"}, "meta": {"generated_at": "2026-12-19T00:40:00+08:00", "data_basis": "全部数据来自 2026-12-19 端到端实测采集，已在系统数据库落库可追溯；无任何 AI 补全的真实业务数据", "limitations": ["销量为平台累计显示口径（CR_C），非近 30/90 天真实周期销量（U 级）", "评论正文未取得，买家痛点分析为 U 级", "我方 SKU/售价/成本/店铺状态/销量基线未提供（U 级），故无定量盈利结论", "eBay 脚本直连 403：监控走搜索快照备源，时效为天级而非小时级"], "architecture": {"hosting": "GitHub Pages（免费静态托管）", "data_update": "本机引擎跑完调研/监控后更新 data/*.json 并重新构建；或 GitHub Actions 备源监控直接产出 diff", "push_channel": "Server酱免费版（5条/天）或企业微信自建应用（免费无限制）", "deep_research": "拉取式：任务入队，电脑开机时补跑，无需 24 小时在线"}}};
+const DATA = {"products": {"products": [{"product_id": "PID-1-2OZ-WEIGHT-E2E", "model": "1/2oz Adhesive Stick-On Wheel Weight", "category": "Automotive > Wheels > Wheel Weights", "platform": "eBay", "item_id": "297947134649", "url": "https://www.ebay.com/itm/297947134649", "spec_chips": ["1/2 oz", "锌 (竞品口径)", "粘贴式", "stick-on"], "monitoring": true, "core_competitors": 2, "reference_competitors": 5, "note": "品牌/MPN/GTN 未取得（搜索快照未提供），已登记数据缺口；待浏览器通道或人工补采"}], "data_boundary": "仅公开字段上云/上看板：标题、链接、SKU、挂牌价、竞品公开数据。成本、供应商、利润率留本机，不入看板。"}, "competitors": {"snapshot_basis": "2026-12-19 E2E 实测采集（搜索快照 + 浏览器首屏），非实时", "market_summary": {"core_count": 2, "reference_count": 5, "unit_price_range_usd": [0.0697, 0.0875], "unit_price_basis": "单片价格（不同盒装已按片归一）"}, "competitors": [{"item_id": "283076331011", "title": "2 BOX 360 pcs 1/2oz 0.50oz ZINC Coated Adhesive Stick on balance Wheel Weights", "platform": "eBay", "tier": "core", "brand": "C-HORSE", "price_usd": 31.5, "shipping_usd": 25.31, "unit_price_usd": 0.0875, "pcs": 360, "sold": 94, "sold_basis": "累计已售（平台展示口径 CR_C，非周期销量）", "active": true, "match_level": "U（无法确认同款：品牌型号均不等，仅参数≥4项一致）", "source": "search_snapshot + 浏览器首屏截图", "confidence": "C", "url": "https://www.ebay.com/itm/283076331011", "note": "ACTIVE OFFER、19 watchers、10% 优惠码（浏览器截图核实）"}, {"item_id": "273377069856", "title": "9 BOX 1620 pcs 1/2oz ZINC Coated Adhesive Stick on balance Wheel Weights", "platform": "eBay", "tier": "core", "brand": "C-HORSE", "price_usd": 112.99, "shipping_usd": 23.44, "unit_price_usd": 0.0697, "pcs": 1620, "sold": 68, "sold_basis": "累计已售（平台展示口径 CR_C，非周期销量）", "active": true, "match_level": "U（无法确认同款：品牌型号均不等，仅参数≥4项一致）", "source": "search_snapshot", "confidence": "C", "url": "https://www.ebay.com/itm/273377069856", "note": "MPN W050SB-ZINC-9BOX；接受退货"}, {"item_id": "254052001468", "title": "6 Box 1728 Pcs Wheel Weights 1/2 OZ in Grey Stick-on Adhesive Tape", "platform": "eBay", "tier": "reference", "brand": "BWN", "price_usd": 139.86, "shipping_usd": 25.86, "unit_price_usd": 0.0809, "pcs": 1728, "sold": 14, "sold_basis": "累计已售（平台展示口径 CR_C）", "active": true, "match_level": "U（无法确认）", "source": "search_snapshot", "confidence": "C", "url": "https://www.ebay.com/itm/254052001468", "note": "销量 14 < 51 门槛，不进核心竞品"}, {"item_id": "383633407823", "title": "6 Boxes 1/2 oz Grey & Black Balance Wheel Weights Stick-on Adhesive Tapes", "platform": "eBay", "tier": "reference", "brand": "CTM", "price_usd": null, "shipping_usd": null, "unit_price_usd": null, "pcs": null, "sold": null, "sold_basis": "卖家累计销量≠本商品销量", "active": true, "match_level": "U（无法确认）", "source": "search_snapshot", "confidence": "C", "url": "https://www.ebay.com/itm/383633407823", "note": "价格未取得；材料 Iron 镀锌"}, {"item_id": "404446252409", "title": "1 Box 1/2 oz Grey Wheel Weights Stick-on Adhesive Tape Total 288 Pcs Lead-Free", "platform": "eBay", "tier": "reference", "brand": "Lava Autoparts", "price_usd": null, "shipping_usd": null, "unit_price_usd": null, "pcs": 288, "sold": null, "sold_basis": "未取得", "active": true, "match_level": "U（无法确认）", "source": "search_snapshot", "confidence": "C", "url": "https://www.ebay.com/itm/404446252409", "note": "MPN 1/2ozWWG；销量价格未取得"}, {"item_id": "314930843402", "title": "1 BOX 1/2 OZ BLACK COATED WHEEL WEIGHTS STICK-ON ADHESIVE TAPE LEAD-FREE 180 PCS", "platform": "eBay", "tier": "reference", "brand": "UNKNOWN", "price_usd": null, "shipping_usd": null, "unit_price_usd": null, "pcs": 180, "sold": null, "sold_basis": "未取得", "active": true, "match_level": "U（无法确认）", "source": "search_snapshot", "confidence": "C", "url": "https://www.ebay.com/itm/314930843402", "note": "180 片装"}, {"item_id": "133182328022", "title": "[6-BOX] 1/2oz Black Wheel Weight Stick-On 1728pcs Adhesive Tape Tire Balancer", "platform": "eBay", "tier": "reference", "brand": "Arrow Industry", "price_usd": null, "shipping_usd": null, "unit_price_usd": null, "pcs": 1728, "sold": null, "sold_basis": "未取得", "active": true, "match_level": "U（无法确认）", "source": "search_snapshot", "confidence": "C", "url": "https://www.ebay.com/itm/133182328022", "note": "页面最近更新 2026-01-09"}], "failure_log": [{"event": "FAILURE", "channel": "browser_cua", "target": "ebay 283076331011", "error": "403 Forbidden（滚动加载后触发）", "action": "首屏截图已核实；后续字段降级至搜索快照；未绕过访问控制", "ts": "2026-12-19T00:16:52+08:00"}]}, "tasks": {"tasks": [{"task_id": "E2E-001", "type": "full_research", "product": "1/2oz Adhesive Stick-On Wheel Weight", "status": "completed", "submitted_at": "2026-12-18T23:50:00+08:00", "completed_at": "2026-12-19T00:16:52+08:00", "result": "2 条核心竞品 + 5 条参考竞品落库；竞品分层与单价区间已写入看板", "runner": "本机 WorkBuddy 引擎（手动批处理）", "report": "REPORTS/product_research/e2e_report_model.json"}], "workflow_note": "手机端提交的任务写入队列；任何电脑开机时说一句「跑队列」即执行。不需要 24 小时开机。", "next_task_id": 2}, "changes": {"changes": [], "note": "首次快照基准已建立（2026-12-19）。后续每次监控运行与基准比对，检测到价格/标题/在售/下架实际变化才写入此处，并附变化前后数据与证据链接。"}, "meta": {"generated_at": "2026-12-19T00:40:00+08:00", "data_basis": "全部数据来自 2026-12-19 端到端实测采集，已在系统数据库落库可追溯；无任何 AI 补全的真实业务数据", "limitations": ["销量为平台累计显示口径（CR_C），非近 30/90 天真实周期销量（U 级）", "评论正文未取得，买家痛点分析为 U 级", "我方 SKU/售价/成本/店铺状态/销量基线未提供（U 级），故无定量盈利结论", "eBay 脚本直连 403：监控走搜索快照备源，时效为天级而非小时级"], "architecture": {"hosting": "GitHub Pages（免费静态托管）", "data_update": "本机引擎跑完调研/监控后更新 data/*.json 并重新构建；或 GitHub Actions 备源监控直接产出 diff", "push_channel": "Server酱免费版（5条/天）或企业微信自建应用（免费无限制）", "deep_research": "拉取式：任务入队，电脑开机时补跑，无需 24 小时在线"}}};
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const usd = (v) => v==null ? "未取得" : "$" + v.toFixed(v<1?4:2);
 const tierBadge = (t) => t==="core" ? '<span class="badge b-core">核心</span>' : '<span class="badge b-ref">参考</span>';
 const matchBadge = (m) => '<span class="badge b-u">' + esc(m) + '</span>';
+const PLAT_LABEL = {"eBay":"eBay","Amazon":"Amazon","Walmart":"Walmart","TikTok Shop":"TikTok Shop","Shopify":"Shopify"};
 
 /* 产品清单 */
 $("sec-products").innerHTML = DATA.products.products.map(p => `
 <div class="card">
-  <h3>${esc(p.model)}</h3>
-  <div class="sub">${esc(p.category)} · ${esc(p.platform)} · Item ${esc(p.item_id)}</div>
+  <h3><span class="badge b-plat">${esc(PLAT_LABEL[p.platform]||p.platform)}</span>${esc(p.model)}</h3>
+  <div class="sub">${esc(p.category)} · Item ${esc(p.item_id)}</div>
   <div class="chips">${p.spec_chips.map(c=>`<span class="chip">${esc(c)}</span>`).join("")}</div>
   <div class="row"><span class="k">监控状态</span><span><span class="badge b-active">监控中</span></span></div>
   <div class="row"><span class="k">核心 / 参考竞品</span><span>${p.core_competitors} / ${p.reference_competitors}</span></div>
@@ -102,19 +107,40 @@ $("sec-products").innerHTML = DATA.products.products.map(p => `
   <div class="row"><span class="k">备注</span><span class="sub" style="text-align:right;max-width:60%">${esc(p.note)}</span></div>
 </div>`).join("") + `<div class="note"><b>数据边界</b>：${esc(DATA.products.data_boundary)}</div>`;
 
-/* 竞品监控 */
-const m = DATA.competitors.market_summary;
-const range = m.unit_price_range_usd;
-$("sec-competitors").innerHTML = `
+/* 竞品监控：按平台筛选 */
+const ALL_COMP = DATA.competitors.competitors;
+const PLATFORMS = ["eBay","Amazon","Walmart","TikTok Shop","Shopify"];
+let curPlat = "全部";
+
+function platCount(plat){
+  return ALL_COMP.filter(c => c.platform === plat).length;
+}
+
+function renderCompetitors(){
+  const list = curPlat === "全部" ? ALL_COMP : ALL_COMP.filter(c => c.platform === curPlat);
+  const core = list.filter(c => c.tier === "core").length;
+  const ref = list.filter(c => c.tier === "reference").length;
+  const ups = list.map(c => c.unit_price_usd).filter(v => v != null);
+  const lo = ups.length ? Math.min(...ups) : null;
+  const hi = ups.length ? Math.max(...ups) : null;
+  const platName = curPlat === "全部" ? "全部平台" : (PLAT_LABEL[curPlat] || curPlat);
+
+  const chips = ['<span class="pchip'+(curPlat==="全部"?" active":"")+'" data-p="全部">全部 ('+ALL_COMP.length+')</span>']
+    .concat(PLATFORMS.map(p =>
+      '<span class="pchip'+(curPlat===p?" active":"")+'" data-p="'+p+'">'+(PLAT_LABEL[p]||p)+' ('+platCount(p)+')</span>')).join("");
+
+  const stats = list.length === 0 ? "" : `
 <div class="stats">
-  <div class="stat"><b>${m.core_count}</b><span>核心竞品(≥51件)</span></div>
-  <div class="stat"><b>${m.reference_count}</b><span>参考竞品</span></div>
-  <div class="stat"><b>$${range[0].toFixed(4)}<br>~$${range[1].toFixed(4)}</b><span>单片价区间</span></div>
-</div>
-<div class="note"><b>快照口径</b>：${esc(DATA.competitors.snapshot_basis)}。销量均为平台累计显示，非周期销量。</div>
-` + DATA.competitors.competitors.map(c => `
+  <div class="stat"><b>${core}</b><span>核心竞品(≥51件)</span></div>
+  <div class="stat"><b>${ref}</b><span>参考竞品</span></div>
+  <div class="stat"><b>${lo==null?"—":"$"+lo.toFixed(4)+"<br>~$"+hi.toFixed(4)}</b><span>单片价区间</span></div>
+</div>`;
+
+  const cards = list.length === 0
+    ? `<div class="empty">${esc(platName)}暂无监控数据。在电脑端对该平台发起调研后，结果会自动出现在这里。</div>`
+    : list.map(c => `
 <div class="card">
-  <h3>${tierBadge(c.tier)}${esc(c.title)}</h3>
+  <h3>${tierBadge(c.tier)}<span class="badge b-plat">${esc(PLAT_LABEL[c.platform]||c.platform)}</span>${esc(c.title)}</h3>
   <div class="sub">${esc(c.brand)} · Item ${esc(c.item_id)}</div>
   <div class="row"><span class="k">售价 / 运费</span><span class="price">${usd(c.price_usd)}${c.shipping_usd!=null?" + $"+c.shipping_usd.toFixed(2)+" 邮":""}</span></div>
   <div class="row"><span class="k">单片价（${c.pcs?esc(c.pcs)+" 片/件":"数量未取得"}）</span><span class="price">${usd(c.unit_price_usd)}</span></div>
@@ -125,6 +151,18 @@ $("sec-competitors").innerHTML = `
   <div class="row"><span class="k">备注</span><span class="sub" style="text-align:right;max-width:60%">${esc(c.note)}</span></div>
   <a class="link" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.url)}</a>
 </div>`).join("");
+
+  $("sec-competitors").innerHTML = `
+<div class="pchips" id="plat-chips">${chips}</div>
+${stats}
+<div class="note"><b>快照口径</b>：${esc(DATA.competitors.snapshot_basis)}。销量均为平台累计显示，非周期销量。</div>
+${cards}`;
+
+  document.querySelectorAll("#plat-chips .pchip").forEach(ch => {
+    ch.addEventListener("click", () => { curPlat = ch.dataset.p; renderCompetitors(); });
+  });
+}
+renderCompetitors();
 
 /* 任务队列 */
 $("sec-tasks").innerHTML = `<div class="note"><b>执行方式</b>：${esc(DATA.tasks.workflow_note)}</div>` +
@@ -160,7 +198,7 @@ ${DATA.competitors.failure_log.map(f=>`<div class="fail"><b style="color:var(--d
 `;
 
 $("meta-line").textContent = "数据截至 " + DATA.meta.generated_at.slice(0,16).replace("T"," ") + " · 免费架构 · 仅公开字段";
-$("footer").textContent = "跨境电商市场情报系统 · H5 看板 v1.0 · 数据可追溯至本地数据库原始记录";
+$("footer").textContent = "跨境电商市场情报系统 · H5 看板 v1.1 · 数据可追溯至本地数据库原始记录";
 
 /* Tab 切换 */
 document.querySelectorAll("#tabs button").forEach(btn => {
