@@ -224,16 +224,80 @@ $("sec-products").innerHTML = DATA.products.products.map(p => `
   renderShell();
 })();
 
-/* 竞品监控：按自有 SKU 归属 → 主对标 SKU → 平台 */
+/* 竞品监控：按自有 SKU 归属 → 主对标 SKU → 平台 → 排序/筛选 */
 const PLATFORMS = ["eBay","Amazon","Walmart","TikTok Shop","Shopify"];
+const SORT_OPTIONS = [
+  {k:"default",   label:"默认排序"},
+  {k:"sold_desc", label:"销量优先 ↓"},
+  {k:"price_asc", label:"售价低→高"},
+  {k:"price_desc",label:"售价高→低"},
+  {k:"unit_asc",  label:"单片价低→高"},
+  {k:"conf_desc", label:"可信度优先"},
+  {k:"core_first",label:"核心竞品优先"}
+];
+const FILTER_OPTIONS = [
+  {k:"has_sold",   label:"有销量"},
+  {k:"has_price",  label:"有售价"},
+  {k:"core",       label:"仅核心"},
+  {k:"direct",     label:"仅同规格直比"},
+  {k:"active",     label:"仅在售"},
+  {k:"high_conf",  label:"B级及以上"}
+];
+const PRICE_BANDS = [
+  {k:"all",  label:"全部价位"},
+  {k:"le30", label:"≤$30"},
+  {k:"mid",  label:"$30–100"},
+  {k:"gt100",label:">$100"}
+];
+const CONF_RANK = {"S":5,"A":4,"B":3,"C":2,"U":1};
 let curCompGroup = "全部";
 let curCompSku = "全部";
-let curCompOnlyDirect = false;
+let curCompOnlyDirect = false; // 兼容焦点跳转重置
 let curPlat = "全部";
 let curCompQuery = "";
+let curCompSort = "default";
+let curCompFilters = {};
+let curCompPriceBand = "all";
 
 function groupCount(g){ return ALL_COMP.filter(c => (c.sku_groups||[]).indexOf(g) >= 0).length; }
 function platCount(plat){ return ALL_COMP.filter(c => c.platform === plat).length; }
+function confRank(c){ return CONF_RANK[String(c.confidence||"").trim().charAt(0)] || 0; }
+function cmpNullable(a,b,desc){
+  if (a == null && b == null) return 0;
+  if (a == null) return 1;   // 未取得的数据永远置底，不补零
+  if (b == null) return -1;
+  return desc ? b - a : a - b;
+}
+function sortComps(list){
+  const arr = list.slice();
+  switch(curCompSort){
+    case "sold_desc":  return arr.sort((x,y) => cmpNullable(x.sold,y.sold,true) || cmpNullable(x.unit_price_usd,y.unit_price_usd,false));
+    case "price_asc":  return arr.sort((x,y) => cmpNullable(x.price_usd,y.price_usd,false) || cmpNullable(x.unit_price_usd,y.unit_price_usd,false));
+    case "price_desc": return arr.sort((x,y) => cmpNullable(x.price_usd,y.price_usd,true) || cmpNullable(x.unit_price_usd,y.unit_price_usd,true));
+    case "unit_asc":   return arr.sort((x,y) => cmpNullable(x.unit_price_usd,y.unit_price_usd,false) || cmpNullable(x.price_usd,y.price_usd,false));
+    case "conf_desc":  return arr.sort((x,y) => confRank(y)-confRank(x) || (y.tier==="core" ? 1 : 0)-(x.tier==="core" ? 1 : 0));
+    case "core_first": return arr.sort((x,y) => (y.tier==="core" ? 1 : 0)-(x.tier==="core" ? 1 : 0) || cmpNullable(x.sold,y.sold,true));
+    default: return arr;
+  }
+}
+function applyCompFilters(list){
+  return list.filter(c => {
+    if (curCompFilters.has_sold  && c.sold == null) return false;
+    if (curCompFilters.has_price && c.price_usd == null) return false;
+    if (curCompFilters.core      && c.tier !== "core") return false;
+    if (curCompFilters.direct    && c.spec_relation !== "同规格直比") return false;
+    if (curCompFilters.active    && !c.active) return false;
+    if (curCompFilters.high_conf && confRank(c) < 3) return false;
+    if (curCompPriceBand !== "all"){
+      const p = c.price_usd;
+      if (p == null) return false;
+      if (curCompPriceBand === "le30" && p > 30) return false;
+      if (curCompPriceBand === "mid"  && (p < 30 || p > 100)) return false;
+      if (curCompPriceBand === "gt100" && p <= 100) return false;
+    }
+    return true;
+  });
+}
 
 function focusCompForSku(sku){
   const own = locateOwnSku(sku);
@@ -242,7 +306,7 @@ function focusCompForSku(sku){
   curCompQuery = target;
   curCompGroup = grp || "__NONE__";
   curCompSku = "全部";
-  curCompOnlyDirect = false;
+  curCompFilters = {};
   curPlat = "全部";
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("active", b.dataset.t === "competitors"));
   document.querySelectorAll("main section").forEach(s => s.classList.remove("active"));
@@ -257,8 +321,9 @@ function renderCompetitors(){
   if (curCompGroup !== "全部" && grpInfo) list = list.filter(c => (c.sku_groups||[]).indexOf(curCompGroup) >= 0);
   else if (curCompGroup === "__NONE__") list = [];
   if (curCompSku !== "全部") list = list.filter(c => c.primary_sku === curCompSku);
-  if (curCompOnlyDirect) list = list.filter(c => c.spec_relation === "同规格直比");
   if (curPlat !== "全部") list = list.filter(c => c.platform === curPlat);
+  list = sortComps(applyCompFilters(list));
+  curCompOnlyDirect = !!curCompFilters.direct;
 
   const core = list.filter(c => c.tier === "core").length;
   const ref = list.filter(c => c.tier === "reference").length;
@@ -279,13 +344,24 @@ function renderCompetitors(){
       + '<span role="button" class="pchip'+(curCompSku==="全部"?" active":"")+'" data-s="全部">组内全部 ('+groupCount(curCompGroup)+')</span>'
       + Object.keys(primaries).sort((a,b)=>primaries[b]-primaries[a]).map(s =>
           '<span role="button" class="pchip'+(curCompSku===s?" active":"")+'" data-s="'+esc(s)+'">'+esc(s)+' ('+primaries[s]+')</span>').join("")
-      + '</div></div>'
-      + '<div class="row" style="margin-bottom:10px"><span class="k">匹配级别</span><span role="button" class="pchip'+(curCompOnlyDirect?" active":"")+'" id="comp-direct-toggle" style="display:inline-block">'+(curCompOnlyDirect?"✓ 仅同规格直比":"仅同规格直比（点此收紧）")+'</span></div>';
+      + '</div></div>';
   }
 
   const platChips = ['<span role="button" class="pchip'+(curPlat==="全部"?" active":"")+'" data-p="全部">全部平台 ('+ALL_COMP.length+')</span>']
     .concat(PLATFORMS.map(p =>
       '<span role="button" class="pchip'+(curPlat===p?" active":"")+'" data-p="'+p+'">'+(PLAT_LABEL[p]||p)+' ('+platCount(p)+')</span>')).join("");
+
+  const sortChips = SORT_OPTIONS.map(o =>
+    '<span role="button" class="pchip'+(curCompSort===o.k?" active":"")+'" data-sort="'+o.k+'">'+o.label+'</span>').join("");
+  const filterChips = FILTER_OPTIONS.map(o =>
+    '<span role="button" class="pchip'+(curCompFilters[o.k]?" active":"")+'" data-filter="'+o.k+'">'+(curCompFilters[o.k]?"✓ ":"")+o.label+'</span>').join("");
+  const bandChips = PRICE_BANDS.map(o =>
+    '<span role="button" class="pchip'+(curCompPriceBand===o.k?" active":"")+'" data-band="'+o.k+'">'+o.label+'</span>').join("");
+  const sortNote = curCompSort==="sold_desc"
+    ? "销量优先：未取得销量的条目置底（不补零）；eBay 为累计已售、Amazon/Walmart 为平台估算周期销量，跨平台口径不同，仅供同口径参考。"
+    : curCompSort==="unit_asc" || curCompSort==="price_asc" || curCompSort==="price_desc"
+      ? "价格排序：未取得价格的条目置底；单片价便于跨规格比较，同族异规格条目已标注，请以「同规格直比」为准。"
+      : "排序与筛选均可叠加；未取得数据的条目始终置底，不估算、不补零。";
 
   let locateNote = "";
   if (curCompQuery.trim()){
@@ -310,10 +386,10 @@ function renderCompetitors(){
 </div>`;
 
   const cards = list.length === 0
-    ? `<div class="empty">${curCompGroup==="__NONE__"?"该 SKU 暂未建立竞品监控（当前仅车轮配重块品类已采集），如需监控请对该 SKU 发起专项调研。":"当前筛选下暂无竞品数据，可放宽 SKU / 匹配级别 / 平台筛选。"}</div>`
-    : list.map(c => `
+    ? `<div class="empty">${curCompGroup==="__NONE__"?"该 SKU 暂未建立竞品监控（当前仅车轮配重块品类已采集），如需监控请对该 SKU 发起专项调研。":"当前筛选下暂无竞品数据，可放宽 SKU / 平台 / 排序筛选条件。"}</div>`
+    : list.map((c,idx) => `
 <div class="card">
-  <h3><span class="badge b-active">目标 ${esc(c.primary_sku)}${c.primary_asin?" · "+esc(c.primary_asin):""}</span>${tierBadge(c.tier)}<span class="badge b-plat">${esc(PLAT_LABEL[c.platform]||c.platform)}</span>${esc(c.title)}</h3>
+  <h3>${curCompSort==="default"?"":'<span class="badge b-src">#'+(idx+1)+'</span>'}<span class="badge b-active">目标 ${esc(c.primary_sku)}${c.primary_asin?" · "+esc(c.primary_asin):""}</span>${tierBadge(c.tier)}<span class="badge b-plat">${esc(PLAT_LABEL[c.platform]||c.platform)}</span>${esc(c.title)}</h3>
   <div class="sub">${esc(c.brand)} · Item ${esc(c.item_id)}</div>
   <div class="row"><span class="k">归属依据</span><span style="text-align:right;max-width:65%">${esc(c.match_basis)} <span class="badge ${c.spec_relation==="同规格直比"?"b-active":"b-u"}">${esc(c.spec_relation)}</span></span></div>
   <div class="row"><span class="k">关联自有 SKU</span><span class="sub">${esc((c.direct_skus||[]).join(" · "))}</span></div>
@@ -335,8 +411,12 @@ ${locateNote}
 <div role="button" class="pchips" id="comp-group-chips">${groupChips}</div>
 ${skuChips}
 <div role="button" class="pchips" id="plat-chips">${platChips}</div>
+<div class="note"><b>排序方式</b>（单选）<div role="button" class="pchips" id="comp-sort-chips" style="margin:8px 0 0">${sortChips}</div></div>
+<div class="note"><b>快捷筛选</b>（可叠加）<div role="button" class="pchips" id="comp-filter-chips" style="margin:8px 0 0">${filterChips}</div>
+<div style="font-size:12px;color:var(--sub);margin-top:2px">售价区间</div>
+<div role="button" class="pchips" id="comp-band-chips" style="margin:6px 0 0">${bandChips}</div></div>
 ${stats}
-<div class="note"><b>快照口径</b>：${esc(DATA.competitors.snapshot_basis)}。销量均为平台累计显示，非周期销量。</div>
+<div class="note"><b>排序 / 口径说明</b>：当前命中 ${list.length} / ${ALL_COMP.length} 条 · ${sortNote}<br><b>快照口径</b>：${esc(DATA.competitors.snapshot_basis)}；销量按各条目标注口径显示（eBay 累计已售、Amazon 卖家精灵近30天估算，非财务口径），不跨口径混算。</div>
 ${cards}`;
 
   const inp = $("comp-sku-search");
@@ -344,7 +424,7 @@ ${cards}`;
   inp.addEventListener("input", (e) => {
     curCompQuery = e.target.value;
     const own = locateOwnSku(curCompQuery);
-    if (!curCompQuery.trim()) { curCompGroup = "全部"; curCompSku = "全部"; curCompOnlyDirect = false; }
+    if (!curCompQuery.trim()) { curCompGroup = "全部"; curCompSku = "全部"; curCompFilters = {}; }
     else if (own) { const g = skuOfGroup(own.sku); curCompGroup = g || "__NONE__"; curCompSku = "全部"; }
     else { curCompGroup = "__NONE__"; curCompSku = "全部"; }
     renderCompetitors();
@@ -353,15 +433,22 @@ ${cards}`;
     try { el.setSelectionRange(el.value.length, el.value.length); } catch(err) {}
   });
   document.querySelectorAll("#comp-group-chips .pchip").forEach(ch => {
-    ch.addEventListener("click", () => { curCompGroup = ch.dataset.g; curCompSku = "全部"; curCompOnlyDirect = false; renderCompetitors(); });
+    ch.addEventListener("click", () => { curCompGroup = ch.dataset.g; curCompSku = "全部"; curCompFilters = {}; renderCompetitors(); });
   });
   document.querySelectorAll("#comp-primary-chips .pchip").forEach(ch => {
     ch.addEventListener("click", () => { curCompSku = ch.dataset.s; renderCompetitors(); });
   });
-  const toggle = $("comp-direct-toggle");
-  if (toggle) toggle.addEventListener("click", () => { curCompOnlyDirect = !curCompOnlyDirect; renderCompetitors(); });
   document.querySelectorAll("#plat-chips .pchip").forEach(ch => {
     ch.addEventListener("click", () => { curPlat = ch.dataset.p; renderCompetitors(); });
+  });
+  document.querySelectorAll("#comp-sort-chips .pchip").forEach(ch => {
+    ch.addEventListener("click", () => { curCompSort = ch.dataset.sort; renderCompetitors(); });
+  });
+  document.querySelectorAll("#comp-filter-chips .pchip").forEach(ch => {
+    ch.addEventListener("click", () => { const k = ch.dataset.filter; curCompFilters[k] = !curCompFilters[k]; renderCompetitors(); });
+  });
+  document.querySelectorAll("#comp-band-chips .pchip").forEach(ch => {
+    ch.addEventListener("click", () => { curCompPriceBand = ch.dataset.band; renderCompetitors(); });
   });
 }
 renderCompetitors();
