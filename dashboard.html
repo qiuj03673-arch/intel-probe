@@ -165,7 +165,7 @@ $("sec-products").innerHTML = DATA.products.products.map(p => `
   ${noApi ? "" : '<div class="row"><span class="k">上架日期</span><span>'+(p.available_date||"未取得")+'</span></div>'}
   <div class="row"><span class="k">FBA 可售库存</span><span class="price">${p.fba_units==null?"未取得":p.fba_units.toLocaleString()+" 件"}</span></div>
   ${apiNote}
-  <div style="margin:8px 0"><span class="pchip comp-jump" data-sku="${esc(p.sku)}" style="display:inline-block">查看 ${esc(p.sku)} 的竞品 (${compCountForSku(p.sku)})</span></div>
+  <div style="margin:8px 0"><span role="button" class="pchip comp-jump" data-sku="${esc(p.sku)}" style="display:inline-block">查看 ${esc(p.sku)} 的竞品 (${compCountForSku(p.sku)})</span></div>
   <a class="link" href="${esc(p.url)}" target="_blank" rel="noopener">amazon.com/dp/${esc(p.asin)}</a>
 </div>`;
   }
@@ -193,8 +193,8 @@ $("sec-products").innerHTML = DATA.products.products.map(p => `
 
   function renderShell(){
     const S = D.stats;
-    const catChips = ['<span class="pchip'+(curCat==="全部"?" active":"")+'" data-c="全部">全部 ('+D.products.length+')</span>']
-      .concat(D.categories.map(c => '<span class="pchip'+(curCat===c?" active":"")+'" data-c="'+esc(c)+'">'+esc(c)+' ('+D.category_counts[c]+')</span>')).join("");
+    const catChips = ['<span role="button" class="pchip'+(curCat==="全部"?" active":"")+'" data-c="全部">全部 ('+D.products.length+')</span>']
+      .concat(D.categories.map(c => '<span role="button" class="pchip'+(curCat===c?" active":"")+'" data-c="'+esc(c)+'">'+esc(c)+' ('+D.category_counts[c]+')</span>')).join("");
     const sortOpts = Object.keys(SORTS).map(k => '<option value="'+k+'"'+(k===curSort?" selected":"")+'>'+SORTS[k].label+'</option>').join("");
 
     $("sec-catalog").innerHTML = `
@@ -208,7 +208,7 @@ $("sec-products").innerHTML = DATA.products.products.map(p => `
 <div class="note"><b>BSR 排名</b>：${esc(D.bsr_note)}</div>
 <input id="cat-search" type="search" placeholder="搜索 SKU / ASIN / 标题关键词…" autocomplete="off"
   style="width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);font-size:14px;margin-bottom:10px">
-<div class="pchips" id="cat-chips">${catChips}</div>
+<div role="button" class="pchips" id="cat-chips">${catChips}</div>
 <div class="row" style="margin-bottom:10px"><span class="k">排序</span><select id="cat-sort" style="background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:4px 8px">${sortOpts}</select></div>
 <div id="cat-cards"></div>
 <div class="note"><b>数据边界</b>：${esc(D.data_boundary)}</div>`;
@@ -266,26 +266,26 @@ function renderCompetitors(){
   const lo = ups.length ? Math.min(...ups) : null;
   const hi = ups.length ? Math.max(...ups) : null;
 
-  const groupChips = ['<span class="pchip'+(curCompGroup==="全部"?" active":"")+'" data-g="全部">全部 SKU ('+ALL_COMP.length+')</span>']
-    .concat(GROUP_KEYS.map(g => '<span class="pchip'+(curCompGroup===g?" active":"")+'" data-g="'+esc(g)+'">'+esc(GROUPS[g].label)+' ('+groupCount(g)+')</span>'))
-    .concat(curCompGroup==="__NONE__" ? ['<span class="pchip active" data-g="__NONE__">未匹配到竞品</span>'] : []).join("");
+  const groupChips = ['<span role="button" class="pchip'+(curCompGroup==="全部"?" active":"")+'" data-g="全部">全部 SKU ('+ALL_COMP.length+')</span>']
+    .concat(GROUP_KEYS.map(g => '<span role="button" class="pchip'+(curCompGroup===g?" active":"")+'" data-g="'+esc(g)+'">'+esc(GROUPS[g].label)+' ('+groupCount(g)+')</span>'))
+    .concat(curCompGroup==="__NONE__" ? ['<span role="button" class="pchip active" data-g="__NONE__">未匹配到竞品</span>'] : []).join("");
 
   let skuChips = "";
   if (grpInfo){
     const primaries = {};
     ALL_COMP.filter(c => (c.sku_groups||[]).indexOf(curCompGroup) >= 0)
       .forEach(c => { primaries[c.primary_sku] = (primaries[c.primary_sku]||0) + 1; });
-    skuChips = '<div class="row" style="margin-bottom:8px"><span class="k">主对标 SKU</span><div class="pchips" id="comp-primary-chips" style="margin:0">'
-      + '<span class="pchip'+(curCompSku==="全部"?" active":"")+'" data-s="全部">组内全部 ('+groupCount(curCompGroup)+')</span>'
+    skuChips = '<div class="row" style="margin-bottom:8px"><span class="k">主对标 SKU</span><div role="button" class="pchips" id="comp-primary-chips" style="margin:0">'
+      + '<span role="button" class="pchip'+(curCompSku==="全部"?" active":"")+'" data-s="全部">组内全部 ('+groupCount(curCompGroup)+')</span>'
       + Object.keys(primaries).sort((a,b)=>primaries[b]-primaries[a]).map(s =>
-          '<span class="pchip'+(curCompSku===s?" active":"")+'" data-s="'+esc(s)+'">'+esc(s)+' ('+primaries[s]+')</span>').join("")
+          '<span role="button" class="pchip'+(curCompSku===s?" active":"")+'" data-s="'+esc(s)+'">'+esc(s)+' ('+primaries[s]+')</span>').join("")
       + '</div></div>'
-      + '<div class="row" style="margin-bottom:10px"><span class="k">匹配级别</span><span class="pchip'+(curCompOnlyDirect?" active":"")+'" id="comp-direct-toggle" style="display:inline-block">'+(curCompOnlyDirect?"✓ 仅同规格直比":"仅同规格直比（点此收紧）")+'</span></div>';
+      + '<div class="row" style="margin-bottom:10px"><span class="k">匹配级别</span><span role="button" class="pchip'+(curCompOnlyDirect?" active":"")+'" id="comp-direct-toggle" style="display:inline-block">'+(curCompOnlyDirect?"✓ 仅同规格直比":"仅同规格直比（点此收紧）")+'</span></div>';
   }
 
-  const platChips = ['<span class="pchip'+(curPlat==="全部"?" active":"")+'" data-p="全部">全部平台 ('+ALL_COMP.length+')</span>']
+  const platChips = ['<span role="button" class="pchip'+(curPlat==="全部"?" active":"")+'" data-p="全部">全部平台 ('+ALL_COMP.length+')</span>']
     .concat(PLATFORMS.map(p =>
-      '<span class="pchip'+(curPlat===p?" active":"")+'" data-p="'+p+'">'+(PLAT_LABEL[p]||p)+' ('+platCount(p)+')</span>')).join("");
+      '<span role="button" class="pchip'+(curPlat===p?" active":"")+'" data-p="'+p+'">'+(PLAT_LABEL[p]||p)+' ('+platCount(p)+')</span>')).join("");
 
   let locateNote = "";
   if (curCompQuery.trim()){
@@ -332,9 +332,9 @@ function renderCompetitors(){
 <input id="comp-sku-search" type="search" placeholder="输入自有 SKU 或 ASIN 定位，如 AA024 / B0FT26NWRK…" autocomplete="off"
   style="width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);font-size:14px;margin-bottom:10px">
 ${locateNote}
-<div class="pchips" id="comp-group-chips">${groupChips}</div>
+<div role="button" class="pchips" id="comp-group-chips">${groupChips}</div>
 ${skuChips}
-<div class="pchips" id="plat-chips">${platChips}</div>
+<div role="button" class="pchips" id="plat-chips">${platChips}</div>
 ${stats}
 <div class="note"><b>快照口径</b>：${esc(DATA.competitors.snapshot_basis)}。销量均为平台累计显示，非周期销量。</div>
 ${cards}`;
